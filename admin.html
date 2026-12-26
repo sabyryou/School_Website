@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin OSIS</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header class="navbar">
+
+        <div class="logo">
+            <a href="index.html">OSIS</a>
+        </div>
+
+        <nav>
+            <a href="index.html">Dashboard</a>
+            <a href="artikel.html">Artikel</a>
+            <a href="dokum.html">Dokum</a>
+            <a href="divisi.html">Divisi</a>
+        </nav>
+
+    </header>
+
+
+    <main>
+
+        <section class="section">
+
+            <div class="section-header">
+
+                <div>
+                    <span class="section-label">
+                        ADMIN
+                    </span>
+
+                    <h1>
+                        Tambah Artikel
+                    </h1>
+                </div>
+
+            </div>
+
+
+            <form id="articleForm">
+
+                <div>
+                    <label for="judul">
+                        Judul Artikel
+                    </label>
+
+                    <input
+                        type="text"
+                        id="judul"
+                        name="judul"
+                        placeholder="Masukkan judul artikel"
+                        required
+                    >
+                </div>
+
+
+                <div>
+                    <label for="isi">
+                        Isi Artikel
+                    </label>
+
+                    <textarea
+                        id="isi"
+                        name="isi"
+                        rows="10"
+                        placeholder="Masukkan isi artikel"
+                        required
+                    ></textarea>
+                </div>
+
+
+                <button type="submit">
+                    Tambah Artikel
+                </button>
+
+            </form>
+
+            <section class="section">
+
+    <div class="section-header">
+        <div>
+            <span class="section-label">DATA</span>
+            <h2>Daftar Artikel</h2>
+        </div>
+    </div>
+
+    <div id="adminArticleList"></div>
+
+</section>
+
+            <p id="formMessage"></p>
+
+        </section>
+
+<!-- ============================== -->
+<!-- ADMIN - DOKUMENTASI -->
+<!-- ============================== -->
+
+<section class="section">
+
+    <div class="section-header">
+        <div>
+            <span class="section-label">ADMIN</span>
+            <h2>Dokumentasi</h2>
+        </div>
+    </div>
+
+
+    <!-- FORM TAMBAH DOKUMENTASI -->
+
+    <form id="documentForm">
+
+        <div>
+            <label for="documentJudul">
+                Judul Dokumentasi
+            </label>
+
+            <input
+                type="text"
+                id="documentJudul"
+                placeholder="Contoh: Dokumentasi LADWITRA 2026"
+                required
+            >
+        </div>
+
+
+        <div>
+            <label for="documentDeskripsi">
+                Deskripsi
+            </label>
+
+            <textarea
+                id="documentDeskripsi"
+                rows="5"
+                placeholder="Deskripsi dokumentasi..."
+                required
+            ></textarea>
+        </div>
+
+
+        <div>
+            <label for="documentLink">
+                Link Google Drive
+            </label>
+
+            <input
+                type="url"
+                id="documentLink"
+                placeholder="https://drive.google.com/..."
+                required
+            >
+        </div>
+
+
+        <button type="submit">
+            Tambah Dokumentasi
+        </button>
+
+    </form>
+
+
+    <p id="documentMessage"></p>
+
+
+    <!-- DAFTAR DOKUMENTASI -->
+
+    <div id="adminDocumentList"></div>
+
+</section>
+
+    </main>
+
+
+    <script src="main.js"></script>
+
+<script>
+
+// ==============================
+// ADMIN - DOKUMENTASI
+// ==============================
+
+const documentForm =
+    document.getElementById("documentForm");
+
+const adminDocumentList =
+    document.getElementById("adminDocumentList");
+
+
+// ==============================
+// LOAD DOKUMENTASI
+// ==============================
+
+function loadDocuments() {
+
+    fetch("api/dokumentasi.php")
+
+        .then(response => {
+
+            console.log(
+                "STATUS DOKUMENTASI:",
+                response.status
+            );
+
+            return response.json();
+
+        })
+
+        .then(data => {
+
+            console.log(
+                "DATA DOKUMENTASI:",
+                data
+            );
+
+            adminDocumentList.innerHTML = "";
+
+            data.forEach(doc => {
+                doc.judul
+                doc.deskripsi
+                doc.link
+                doc.id
+                doc.tanggal
+
+                const item =
+                    document.createElement("div");
+
+                item.className =
+                    "admin-document-item";
+
+                item.innerHTML = `
+
+                    <h3>
+                        ${doc.judul}
+                    </h3>
+
+                    <p>
+                        ${doc.deskripsi}
+                    </p>
+
+                    <a
+                        href="${doc.link}"
+                        target="_blank"
+                    >
+                        Buka Google Drive
+                    </a>
+
+                    <br><br>
+
+                    <small>
+                        ${doc.tanggal}
+                    </small>
+
+                    <br><br>
+
+                    <button
+                        class="document-edit-btn"
+                        data-id="${doc.id}"
+                    >
+                        EDIT
+                    </button>
+
+                    <button
+                        class="document-delete-btn"
+                        data-id="${doc.id}"
+                    >
+                        HAPUS
+                    </button>
+
+                    <hr>
+
+                `;
+
+                adminDocumentList.appendChild(item);
+
+            });
+
+        })
+
+        .catch(error => {
+
+            console.error(
+                "ERROR DOKUMENTASI:",
+                error
+            );
+
+        });
+
+}
+
+
+// ==============================
+// CREATE DOKUMENTASI
+// ==============================
+
+if (documentForm) {
+
+    documentForm.addEventListener(
+        "submit",
+        (e) => {
+
+            e.preventDefault();
+
+            const judul =
+                document.getElementById(
+                    "documentJudul"
+                ).value;
+
+            const deskripsi =
+                document.getElementById(
+                    "documentDeskripsi"
+                ).value;
+
+            const link =
+                document.getElementById(
+                    "documentLink"
+                ).value;
+
+
+            const formData =
+                new FormData();
+
+            formData.append(
+                "judul",
+                judul
+            );
+
+            formData.append(
+                "deskripsi",
+                deskripsi
+            );
+
+            formData.append(
+                "link",
+                link
+            );
+
+
+            fetch(
+                "api/dokumentasi-create.php",
+                {
+                    method: "POST",
+                    body: formData
+                }
+            )
+
+                .then(response => {
+
+                    console.log(
+                        "STATUS CREATE DOKUMENTASI:",
+                        response.status
+                    );
+
+                    return response.json();
+
+                })
+
+                .then(data => {
+
+                    console.log(
+                        "HASIL CREATE DOKUMENTASI:",
+                        data
+                    );
+
+                    const message =
+                        document.getElementById(
+                            "documentMessage"
+                        );
+
+
+                    if (data.status) {
+
+                        message.textContent =
+                            "Dokumentasi berhasil ditambahkan!";
+
+                        documentForm.reset();
+
+                        loadDocuments();
+
+                    } else {
+
+                        message.textContent =
+                            data.message;
+
+                    }
+
+                })
+
+                .catch(error => {
+
+                    console.error(
+                        "ERROR CREATE DOKUMENTASI:",
+                        error
+                    );
+
+                });
+
+        }
+    );
+
+}
+
+
+// ==============================
+// EDIT & DELETE
+// ==============================
+
+if (adminDocumentList) {
+
+    adminDocumentList.addEventListener(
+        "click",
+        (e) => {
+
+
+            // ==========================
+            // EDIT
+            // ==========================
+
+            if (
+                e.target.classList.contains(
+                    "document-edit-btn"
+                )
+            ) {
+
+                const id =
+                    e.target.dataset.id;
+
+
+                const judul =
+                    prompt(
+                        "Judul dokumentasi baru:"
+                    );
+
+                if (judul === null) {
+                    return;
+                }
+
+
+                const deskripsi =
+                    prompt(
+                        "Deskripsi baru:"
+                    );
+
+                if (deskripsi === null) {
+                    return;
+                }
+
+
+                const link =
+                    prompt(
+                        "Link Google Drive baru:"
+                    );
+
+                if (link === null) {
+                    return;
+                }
+
+
+                const formData =
+                    new FormData();
+
+                formData.append(
+                    "id",
+                    id
+                );
+
+                formData.append(
+                    "judul",
+                    judul
+                );
+
+                formData.append(
+                    "deskripsi",
+                    deskripsi
+                );
+
+                formData.append(
+                    "link",
+                    link
+                );
+
+
+                fetch(
+                    "api/dokumentasi-update.php",
+                    {
+                        method: "POST",
+                        body: formData
+                    }
+                )
+
+                    .then(response => {
+
+                        console.log(
+                            "STATUS UPDATE DOKUMENTASI:",
+                            response.status
+                        );
+
+                        return response.json();
+
+                    })
+
+                    .then(data => {
+
+                        console.log(
+                            "HASIL UPDATE DOKUMENTASI:",
+                            data
+                        );
+
+                        if (data.status) {
+
+                            alert(
+                                "Dokumentasi berhasil diedit!"
+                            );
+
+                            loadDocuments();
+
+                        } else {
+
+                            alert(
+                                data.message
+                            );
+
+                        }
+
+                    });
+
+            }
+
+
+            // ==========================
+            // DELETE
+            // ==========================
+
+            if (
+                e.target.classList.contains(
+                    "document-delete-btn"
+                )
+            ) {
+
+                const id =
+                    e.target.dataset.id;
+
+
+                const yakin =
+                    confirm(
+                        "Yakin ingin menghapus dokumentasi ini?"
+                    );
+
+
+                if (!yakin) {
+                    return;
+                }
+
+
+                const formData =
+                    new FormData();
+
+                formData.append(
+                    "id",
+                    id
+                );
+
+
+                fetch(
+                    "api/dokumentasi-delete.php",
+                    {
+                        method: "POST",
+                        body: formData
+                    }
+                )
+
+                    .then(response => {
+
+                        console.log(
+                            "STATUS DELETE DOKUMENTASI:",
+                            response.status
+                        );
+
+                        return response.json();
+
+                    })
+
+                    .then(data => {
+
+                        console.log(
+                            "HASIL DELETE DOKUMENTASI:",
+                            data
+                        );
+
+                        if (data.status) {
+
+                            alert(
+                                "Dokumentasi berhasil dihapus!"
+                            );
+
+                            loadDocuments();
+
+                        } else {
+
+                            alert(
+                                data.message
+                            );
+
+                        }
+
+                    });
+
+            }
+
+        }
+    );
+
+}
+
+
+// ==============================
+// JALANKAN SAAT HALAMAN DIBUKA
+// ==============================
+
+loadDocuments();
+
+</script>
+
+</body>
+</html>
